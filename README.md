@@ -26,7 +26,7 @@
 | OLAP 存储 | ClickHouse | Insight / UA 等分析查询 |
 | 消息系统 | NATS JetStream | 采集事件和转换事件 |
 | CDC | Debezium | outbox 到消息流的可选联调路径 |
-| 本地环境 | Docker Desktop | MySQL、ClickHouse、NATS 等依赖 |
+| 本地环境 | Docker Desktop 或 colima | MySQL、ClickHouse、NATS 等依赖 |
 | 开发入口 | Makefile + shell scripts | 本地启动、停止、验证 |
 | Harness | AGENTS + HARNESS + docs/harness | AI/人协作流程、任务阶段、验证 gate |
 | SDD | OpenSpec + Spec Kit | 需求、方案、任务和长期约束 |
@@ -121,7 +121,7 @@ cd be-ads-project
 make mac-start
 ```
 
-`make mac-start` 会检查 Xcode Command Line Tools、Homebrew、Go、Node.js、Docker Desktop 和本地端口；缺少 Go、Node.js 或 Docker Desktop 时会尝试通过 Homebrew 安装；随后安装前端依赖、启动本地栈并执行验收。
+`make mac-start` 会检查 Xcode Command Line Tools、Homebrew、Go、Node.js、Docker 引擎和本地端口。只要 `docker info` 可用（Docker Desktop、colima 等均可）就直接复用；引擎未运行时会自动启动 Docker Desktop 或 `colima start`；两者都没有时才通过 Homebrew 安装 Docker Desktop。已在运行的本项目容器和 `bi-api` 占用的端口会被复用，因此可以重复执行。随后安装前端依赖、启动本地栈并执行验收。
 
 启动成功后访问：
 

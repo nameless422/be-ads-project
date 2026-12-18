@@ -26,11 +26,19 @@ setup_verify_env() {
   INSIGHTS_FILE="${VERIFY_TMP_DIR}/insights.json"
 }
 
+# Mock connectors emit stat dates relative to today, so the insight window must be relative too.
+verify_date_offset() {
+  python3 -c 'import datetime, sys; print((datetime.date.today() + datetime.timedelta(days=int(sys.argv[1]))).isoformat())' "$1"
+}
+
 fetch_verify_payloads() {
+  local date_from="${VERIFY_DATE_FROM:-$(verify_date_offset -30)}"
+  local date_to="${VERIFY_DATE_TO:-$(verify_date_offset 1)}"
+
   curl -sf http://127.0.0.1:8080/healthz >"${HEALTH_FILE}"
   curl -sf http://127.0.0.1:8080/api/bi/snapshots >"${SNAPSHOTS_FILE}"
   curl -sf 'http://127.0.0.1:8080/api/bi/campaigns?platform=google_ads&account_id=248-390-1805' >"${CAMPAIGNS_FILE}"
-  curl -sf 'http://127.0.0.1:8080/api/bi/insights/summary?platform=tiktok_ads&platform_account_id=acct_tt_001&date_from=2026-04-22&date_to=2026-04-22' >"${INSIGHTS_FILE}"
+  curl -sf "http://127.0.0.1:8080/api/bi/insights/summary?platform=tiktok_ads&platform_account_id=acct_tt_001&date_from=${date_from}&date_to=${date_to}" >"${INSIGHTS_FILE}"
 }
 
 assert_common_api_health() {

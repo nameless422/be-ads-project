@@ -22,8 +22,8 @@ The script verifies:
 - Homebrew
 - Go
 - Node.js and npm
-- Docker Desktop and Docker daemon readiness
-- required local ports
+- Docker engine readiness (Docker Desktop, colima, or any engine where `docker info` succeeds)
+- required local ports, skipping ports owned by the running be_ads stack (`be-ads-*` containers, `run/bi-api.pid`)
 
 ## Startup Flow
 
@@ -42,4 +42,9 @@ dependency checks
 - `--skip-verify`: start only.
 - `--check-only`: validate local dependencies without starting.
 - `--reset`: run `make down` before startup.
+
+## Environment
+
+- `DOCKER_WAIT_SECONDS=180`: seconds to wait for the docker engine.
+- `VERIFY_DATE_FROM` / `VERIFY_DATE_TO`: override the insight window used by `make verify` (default today-30 to today+1).
 

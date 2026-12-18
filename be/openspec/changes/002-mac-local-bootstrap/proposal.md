@@ -12,7 +12,7 @@ That is too much context for a first local run.
 - Add `make mac-start` as the stable command developers can remember.
 - Check required tools and local ports before starting the stack.
 - Install missing Homebrew packages when possible.
-- Start Docker Desktop if it is installed but not running.
+- Reuse any running docker engine; start Docker Desktop or colima if installed but not running.
 - Install frontend dependencies, run `make up`, wait for `/healthz`, and run `make verify`.
 - Document the new entry in `README.md`.
 

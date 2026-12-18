@@ -30,7 +30,7 @@ Environment:
   SKIP_VERIFY=1            Same as --skip-verify.
   CHECK_ONLY=1             Same as --check-only.
   RESET_STACK=1            Same as --reset.
-  DOCKER_WAIT_SECONDS=180  Seconds to wait for Docker Desktop.
+  DOCKER_WAIT_SECONDS=180  Seconds to wait for the docker engine (Docker Desktop or colima).
 EOF
 }
 
@@ -136,26 +136,34 @@ ensure_toolchain() {
   has_cmd make || die "make is unavailable"
 }
 
+has_docker_desktop_app() {
+  [[ -d "/Applications/Docker.app" || -d "${HOME}/Applications/Docker.app" ]]
+}
+
 ensure_docker_desktop() {
-  if ! has_cmd docker || [[ ! -d "/Applications/Docker.app" && ! -d "${HOME}/Applications/Docker.app" ]]; then
+  # Any working docker engine (Docker Desktop, colima, OrbStack, ...) is fine.
+  if has_cmd docker && docker info >/dev/null 2>&1; then
+    return 0
+  fi
+
+  if ! has_cmd docker || { ! has_docker_desktop_app && ! has_cmd colima; }; then
     brew_install_cask docker
   fi
 
   has_cmd docker || die "docker command is unavailable"
 
-  if docker info >/dev/null 2>&1; then
-    return 0
-  fi
-
-  info "starting Docker Desktop"
-  if [[ -d "/Applications/Docker.app" || -d "${HOME}/Applications/Docker.app" ]]; then
+  if has_docker_desktop_app; then
+    info "starting Docker Desktop"
     open -a Docker >/dev/null 2>&1 || true
+  elif has_cmd colima; then
+    info "starting colima"
+    colima start || die "colima failed to start"
   fi
 
   local waited=0
   while ! docker info >/dev/null 2>&1; do
     if (( waited >= DOCKER_WAIT_SECONDS )); then
-      die "Docker Desktop is not ready after ${DOCKER_WAIT_SECONDS}s"
+      die "docker engine is not ready after ${DOCKER_WAIT_SECONDS}s"
     fi
     sleep 3
     waited=$((waited + 3))
@@ -164,10 +172,27 @@ ensure_docker_desktop() {
   printf '\n'
 }
 
+# Ports published by this project's own containers or held by its own bi-api are
+# fine on a re-run: make up reuses running containers and skips running services.
+project_owned_ports() {
+  docker ps --filter 'name=^be-ads-' --format '{{.Ports}}' 2>/dev/null \
+    | tr ',' '\n' | sed -nE 's/.*:([0-9]+)->.*/\1/p' | sort -u
+  local pid_file="${BE_DIR}/run/bi-api.pid"
+  if [[ -s "${pid_file}" ]] && lsof -nP -iTCP:8080 -sTCP:LISTEN -t 2>/dev/null | grep -qx "$(cat "${pid_file}")"; then
+    echo 8080
+  fi
+}
+
 ensure_ports_free() {
   local ports=(8080 3307 3308 8123 9000 4222 8222)
+  local owned
+  owned="$(project_owned_ports)"
   local busy=0
   for port in "${ports[@]}"; do
+    if grep -qx "${port}" <<<"${owned}"; then
+      info "port ${port} is held by the running be_ads stack; reusing it"
+      continue
+    fi
     if lsof -nP -iTCP:"${port}" -sTCP:LISTEN >/dev/null 2>&1; then
       warn "port ${port} is already in use"
       lsof -nP -iTCP:"${port}" -sTCP:LISTEN || true
