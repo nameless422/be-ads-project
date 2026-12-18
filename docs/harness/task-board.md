@@ -16,6 +16,7 @@ blocked
 | OPS-001 | done | 本地启动、状态、验收脚本入口 | `README.md`、`scripts/README.md`、`be/scripts/README.md` | 当前以 `make up/start/status/verify/down` 作为稳定入口 | `make verify` |
 | DATA-001 | done | raw / trans / bi 字段来源说明 | `be/specs/003-bi-overview-business-data-foundation/spec.md`、`be/openspec/specs/data-pipeline/spec.md` | 字段和指标口径应沉到后端 SDD；影响展示时同步前端 SDD | 文档审查 |
 | FE-001 | done | 恢复可维护的前端源码入口 | `fe/package.json`、`fe/src/`、`fe/README.md` | 已从历史分支恢复 React/Vite/TypeScript 前端源码，生成物仍保持忽略 | `make harness-check` 会执行前端构建 |
+| OPS-002 | done | 修复 `make mac-start` 无法启动 | `be/scripts/ops/mac_local_start.sh`、`be/scripts/verify/common.sh`、`be/specs/002-mac-local-bootstrap/spec.md` | Docker 检测改为接受任意可用引擎（含 colima），不再强制安装 Docker Desktop；重复执行时复用本项目已占用端口；verify 的 insight 日期窗口改为相对今天 | `make mac-start`（栈已运行时重跑 exit=0）、`make verify`、`make harness-check` |
 
 ## 更新规则
 

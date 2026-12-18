@@ -23,7 +23,7 @@ Go 后端工程，负责广告数据采集、转换、BI 查询、本地控制�
 | OLAP | ClickHouse | Insight / UA 等分析明细 |
 | 消息 | NATS JetStream | raw event 到转换 worker |
 | CDC | Debezium | outbox 联调路径 |
-| 本地依赖 | Docker Desktop | MySQL、ClickHouse、NATS 容器 |
+| 本地依赖 | Docker Desktop 或 colima | MySQL、ClickHouse、NATS 容器 |
 | 前端托管 | `net/http` static serving | `/bi` 读取 `../fe/dist` |
 
 ## 服务架构
